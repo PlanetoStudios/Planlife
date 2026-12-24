@@ -1,7 +1,8 @@
 // Planlife - sombras e mecânicas extras de cada fase (embrulham os métodos das fases)
 const wrap=(o,k,f)=>{const b=o[k];o[k]=function(...a){return f.call(this,(...x)=>b.apply(this,x),...a)}};
 /* ---- sombras de verdade: um mapa que acompanha o foco ---- */
-function sombra(){const s=G.st&&G.st.scene,on=CFG.shd&&!G.noShd;if(_shM)_shM.opacity=on&&(G.st===F2||G.st===F3)?.1:.26;if(!s||!s.sun||!(G.st===F2||G.st===F3))return;const l=s.sun;if(on&&!l.castShadow){l.castShadow=true;l.shadow.mapSize.set(1024,1024);const R=G.st===F3?46:26,c=l.shadow.camera;c.left=c.bottom=-R;c.right=c.top=R;c.near=1;c.far=190;c.updateProjectionMatrix();l.shadow.bias=-.0012;l.shadow.normalBias=.06;s.add(l.target)}else if(!on)l.castShadow=false}
+function sombra(){const s=G.st&&G.st.scene,on=CFG.shd&&!G.noShd;if(_shM)_shM.opacity=on&&(G.st&&G.st.smb)?.1:.26;if(!s||!s.sun||!(G.st&&G.st.smb))return;const l=s.sun;if(on&&!l.castShadow){l.castShadow=true;l.shadow.mapSize.set(1024,1024);const R=G.st===F3?46:26,c=l.shadow.camera;c.left=c.bottom=-R;c.right=c.top=R;c.near=1;c.far=190;c.updateProjectionMatrix();l.shadow.bias=-.0012;l.shadow.normalBias=.06;s.add(l.target)}else if(!on)l.castShadow=false}
+F2.smb=F3.smb=1;
 function solSeg(st,x,y,z){const l=st.scene.sun;if(!l.castShadow){if(CFG.shd&&!G.noShd)sombra();return}const g=l.shadow.camera.right/256;x=Math.round(x/g)*g;z=Math.round(z/g)*g;l.target.position.set(x,y,z);l.position.set(x+34,y+62,z+24)}
 const chance=p=>Math.random()<p;
 

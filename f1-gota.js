@@ -1,7 +1,7 @@
 // Fase 1 - Gota: do fundo escuro até a superfície iluminada
 const budget=()=>S.sand==='livre'?null:40+Math.floor(S.brilho);
 const unlSet=()=>S.sand==='livre'?null:new Set(S.unl);
-function unlockPart(list){const f=list.filter(k=>!S.unl.includes(k));if(!f.length)return null;const k=f[0];S.unl.push(k);sfx('up');toast('Parte nova: '+PART[k].nm,'casulo');return k}
+function unlockPart(list){const f=list.filter(k=>!S.unl.includes(k));if(!f.length)return null;const k=f.splice(0,list.length>18?2:1);S.unl.push(...k);sfx('up');toast((k.length>1?'Partes novas: ':'Parte nova: ')+k.map(q=>PART[q].nm).join(' e '),'casulo');return k[0]}
 const GOTA_P=['barbatana','espinho','antena','dentuca','bicuda','tromba','haste','propulsor','bolha','beicola','choque','presa','lanterna','sonso','escama','canudo','clava','flor'];
 const GLV=[12,34,66,108,165],GB=['#0a1c33','#0e3350','#13536b','#1f7f8c','#3fb2ae','#6fd0c0'];
 const F1={joy:1,scene:null,

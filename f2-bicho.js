@@ -1,6 +1,7 @@
 // Fase 2 - Bicho: ilha viva, amizade por eco, caça, fósseis e o Colosso
 const BLV=[35,80,140,215,300];
 const BICHO_P=['canguru','chifre','crista','pinca','cauda','cogumelo','pluma','cuspe','juba','asa','aranha','foice','ciclope','serrote','barba','focinho','nadadeira','tentaculo','galhada','felino','penas','concha'];
+for(let i=0,j=8;i<NOVAS_L.length;i++,j+=2)BICHO_P.splice(Math.min(j,BICHO_P.length),0,NOVAS_L[i]);
 const ANY_P=[...GOTA_P,...BICHO_P];
 const GEST=[['canto','canto','Cantar'],['danca','danca','Dançar'],['brilho','brilho','Brilhar']];
 function eggMesh(g){const b=new Bld;b.add(HQ.S,mixc(g.c[1],'#fff6de',.5),0,.5,0,.4,.54,.4);for(let i=0;i<9;i++){const a=i*2.4,y=.18+i*.08,q=.4*Math.sqrt(Math.max(.1,1-((y-.5)/.54)**2))*.93;b.add(GR.s,i%2?g.c[0]:g.c[2],Math.cos(a)*q,y,Math.sin(a)*q,.075,.09,.075)}return b.mesh()}

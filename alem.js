@@ -38,8 +38,8 @@ const F6={joy:1,
  exit(){this.c=null;$('#arrow').hidden=true;this.lk=undefined}
 };
 /* passagem entre Cosmos e Além (cada um guarda seu progresso) */
-async function irAlem(){if(playing)return;S.cos=S.d;if(!S.hist.some(h=>h.st===4)){S.hist.push({st:4,g:JSON.parse(JSON.stringify(S.genome)),p:S.path.indexOf(Math.max(...S.path))})}S.stage=5;S.d=S.alm||{};S.alm=null;save();if(!(S.cn&&S.cn.alem))await cena('alem');await play()}
-async function voltaCosmos(){if(playing)return;if(!S.cos&&S.sand){toast('Neste mundo sorteado não há Cosmos pra voltar','x');return}S.alm=S.d;S.d=S.cos||{};S.cos=null;S.stage=4;save();await play()}
+async function irAlem(){if(playing)return;if(CO.on&&!CO.rx)CO.ev('ir',5);S.cos=S.d;if(!S.hist.some(h=>h.st===4)){S.hist.push({st:4,g:JSON.parse(JSON.stringify(S.genome)),p:S.path.indexOf(Math.max(...S.path))})}S.stage=5;S.d=S.alm||{};S.alm=null;save();if(!(S.cn&&S.cn.alem))await cena('alem');await play()}
+async function voltaCosmos(){if(playing)return;if(!S.cos&&S.sand){toast('Neste mundo sorteado não há Cosmos pra voltar','x');return}if(CO.on&&!CO.rx)CO.ev('ir',4);S.alm=S.d;S.d=S.cos||{};S.cos=null;S.stage=4;save();await play()}
 wrap(F5,'gal',function(b){b();if(this.d.farol){HUD.lbtn('fim','brilho','Ir pro Além',()=>irAlem());if(!this.d.avA){this.d.avA=1;setTimeout(()=>toast('O Farol abriu uma passagem: toque em Ir pro Além','brilho'),1200)}}});
 Object.assign(CENAS,{
  alem(c){c.s.background.set('#0c1628');const st=stars(900,300);c.s.add(st);const N=buildModel('nave',S.nave||DEFM.nave);N.scale.setScalar(.9);c.s.add(N);const rg=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(2.6+i*.35,.07,8,70),new THREE.MeshBasicMaterial({color:mixc('#ffe58a','#c06ad0',i/6),transparent:true,opacity:.8,blending:THREE.AdditiveBlending}));m.position.z=-9-i*1.6;c.s.add(m);rg.push(m)}const wh=glow('#fff6de',4,.9);wh.position.z=-22;c.s.add(wh);const q=actor(c,S.genome,0,0,0,.4,{scale:1.2,noShadow:1});q.g.visible=false;q.air=1;q.fly=1;const nb=[];for(let i=0;i<14;i++){const m=glow(pick(['#7a3f8f','#2f5fa0','#b0506a']),rnd(10,24),.22);m.position.set(rnd(-16,16),rnd(-10,10),rnd(-26,-10));m.visible=false;c.s.add(m);nb.push(m)}

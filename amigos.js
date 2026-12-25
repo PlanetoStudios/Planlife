@@ -90,7 +90,7 @@ const TK=Object.keys(TIPO),JK=['cesto','lenha','lanca','tambor','chefe'],DK=['h'
 const ADA={
  /* Célula: a colônia do outro aparece inteira; o Pulso de um limpa os vírus do outro */
  '-1':{eu:s=>({x:s.x,z:s.z,h:0}),foto:s=>({c:s.cs.map(c=>[TK.indexOf(c.k),r1(c.x),r1(c.z)])}),
-  desenha(s,dt,p){const L=(p.D&&p.D.c||[]).slice(0,20);L.forEach((c,i)=>{const k=TK[c[0]]||'boca',id='c'+i;let o=CO.vi[id];if(o&&o.k!==k){CO.tira(id);o=null}if(!o){o=CO.v(id,()=>{const q=comGen(p.g,()=>s.cel(k));s.cs.pop();q.g.k=k;q.g.x=c[1];q.g.z=c[2];q.g.fl=q.fl;return q.g})}o.x+=(c[1]-o.x)*Math.min(1,dt*8);o.z+=(c[2]-o.z)*Math.min(1,dt*8);o.position.set(o.x,0,o.z);o.rotation.y+=dt*.12;if(o.fl)o.fl.forEach((m,j)=>m.position.set(Math.sin(s.t*9-j*.8)*.05*(j+1),0,-.8-j*.13))});for(let i=L.length;CO.vi['c'+i];i++)CO.tira('c'+i);CO.nome(1,p.x,1.4+Math.sqrt(L.length)*.4,p.z-.6)},
+  desenha(s,dt,p){const L=(p.D&&p.D.c||[]).slice(0,20);L.forEach((c,i)=>{const k=TK[c[0]]||'boca',id='c'+i;let o=CO.vi[id];if(o&&(o.k!==k||o.gg!==p.g)){CO.tira(id);o=null}if(!o){o=CO.v(id,()=>{const q=comGen(p.g,()=>s.cel(k));s.cs.pop();q.g.k=k;q.g.gg=p.g;q.g.cr=q.cr;q.g.free=()=>{q.g.parent&&q.g.parent.remove(q.g);q.cr.free()};q.g.x=c[1];q.g.z=c[2];q.g.fl=q.fl;return q.g})}o.x+=(c[1]-o.x)*Math.min(1,dt*8);o.z+=(c[2]-o.z)*Math.min(1,dt*8);o.position.set(o.x,0,o.z);{const dx=c[1]-o.x,dz=c[2]-o.z;if(Math.hypot(dx,dz)>.06)o.rotation.y+=angDiff(o.rotation.y,Math.atan2(dx,dz))*Math.min(1,dt*3)}o.cr.upd(dt,.4);if(o.fl)o.fl.forEach((m,j)=>m.position.set(Math.sin(s.t*9-j*.8)*.05*(j+1),0,-.8-j*.13))});for(let i=L.length;CO.vi['c'+i];i++)CO.tira('c'+i);CO.nome(1,p.x,1.4+Math.sqrt(L.length)*.4,p.z-.6)},
   ir(s,p){const dx=p.x+4-s.x,dz=p.z-s.z;s.x+=dx;s.z+=dz;for(const c of s.cs){c.x+=dx;c.z+=dz}},
   dar:s=>[{ic:'energia',t:'Dar 20 de energia',s:'Você tem '+Math.floor(s.d.en),ok:s.d.en>25,fn(){s.d.en-=20;CO.ev('en',20)}}],
   ev:{en(s){s.d.en=Math.min(s.mxE(),s.d.en+20);sfx('up');toast(CO.f.n+' mandou energia','energia')},pul(s,d){for(const v of s.vi.slice())if(Math.hypot(v.m.position.x-d[0],v.m.position.z-d[1])<d[2]+1)s.mataV(v);FX.burst(_wp.set(+d[0]||0,.5,+d[1]||0),'#8ff0ff',30,8,0,.6)}}},
@@ -172,3 +172,19 @@ wrap(F4,'income',function(b){return b()*(CO.vivo()?.5:1)});
 wrap(F4,'exit',function(b){b();this.ini2=0});
 for(const f of[F0,F1,F2,F3,F4,F5,F6])wrap(f,'enter',async function(b,...a){if(CO.on){CO.limpaV();CO.jj=false;CO.au=undefined;CO.syn=0;CO.W={};CO.B={}}const r=await b(...a);setTimeout(()=>AM.estado(),50);return r});
 setInterval(()=>{if(NUV.u&&MEU)AM.liga();else if(!NUV.u&&AM.u)AM.desliga()},1500);
+
+/* ==== quantas pessoas estão online ====
+   Cada conta tem uma chave sorteada (presencaChave), e só ela aparece na lista pública (presenca): dá pra contar
+   sem mostrar quem é. O valor diz onde a pessoa está: 0 menu, 1 numa fase, 2 na Praça. Some sozinho ao desconectar. */
+const ON={n:null,u:null,h:null,
+ onde(){return G.st===MU?2:S&&G.st&&G.st!==Menu?1:0},
+ async entra(){const u=NUV.u&&NUV.u.uid;if(!NUV.on||!u||this.u===u)return;this.u=u;const db=NUV.db;if(db.goOnline)db.goOnline();try{const k=db.ref('presencaChave/'+u);let v=(await espera(k.get())).val();if(typeof v!=='string'){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';v=[...Array(20)].map(()=>pick(A)).join('');await espera(k.set(v))}if(this.u!==u)return;this.r=db.ref('presenca/'+v);const c=this.ci=db.ref('.info/connected');this.cf=c.on('value',s=>{if(s.val()&&this.r){this.r.onDisconnect().remove();this.ult=null;this.diz()}})}catch(e){this.r=null;this.ruim=1}},
+ diz(){if(!this.r)return;const o=this.onde();if(o!==this.ult){this.ult=o;this.r.set(o).catch(()=>0);this.pinta()}},
+ async sai(){const r=this.r,u=this.u;if(this.ci)this.ci.off('value',this.cf);this.ci=this.r=this.u=null;try{await Promise.all([r&&r.remove(),u&&NUV.db.ref('online/'+u).remove()])}catch(e){}},
+ /* a contagem só fica ligada no menu, pra não gastar conexão durante o jogo */
+ vigia(){if(!NUV.on)return;const no=G.st===Menu&&!document.hidden;if(no&&!this.h){if(!NUV.u&&NUV.db.goOnline)NUV.db.goOnline();this.lr=NUV.db.ref('presenca');this.h=this.lr.on('value',s=>{const v=s.val()||{};this.n=Object.values(v);this.pinta()},()=>{this.n=null;this.h=null;this.no=1;this.pinta()});if(this.no)this.h=1}else if(!no&&this.h){if(this.lr)this.lr.off('value');this.h=null;if(!NUV.u&&NUV.db.goOffline)NUV.db.goOffline()}},
+ pinta(){const e=$('#onl');if(!e)return;const L=this.n;e.hidden=!L;if(!L)return;const eu=this.r?1:0,t=Math.max(L.length,eu),p=L.filter(v=>v===2).length,f=L.filter(v=>v===1).length;e.innerHTML='<i></i><b>'+(t?t===1?eu?'Só você online':'1 pessoa online':t+' pessoas online':'Ninguém online agora')+'</b>'+(p||f?'<small>'+[p&&p+' na Praça',f&&f+' evoluindo'].filter(Boolean).join(' · ')+'</small>':'');e.classList.toggle('off',!t)}
+};
+wrap(AM,'estado',function(b){b();ON.diz()});
+document.addEventListener('visibilitychange',()=>setTimeout(()=>ON.vigia(),50));
+setInterval(()=>{if(!ON.ruim)ON.entra();else if(NUV.u&&ON.u!==NUV.u.uid)ON.ruim=0;ON.vigia();ON.diz()},1500);
